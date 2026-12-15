@@ -27,9 +27,9 @@ SUMMARY:
 ${DEVELOPER_PROFILE.bio}
 
 CORE SKILLS:
-- Frontend: Next.js, React, TypeScript, Tailwind CSS, WebGL
-- Backend & Data: Node.js, Go, Python/FastAPI, PostgreSQL/PostGIS, ClickHouse, Redis
-- Systems & AI: Vercel AI SDK, Distributed Systems, WebSockets, Docker, Local LLMs
+- AI & Systems: Groq Llama 3.3 70B, OpenAI API, Vercel AI SDK, LLM classification & SLA routing, NLP
+- Frontend: Next.js, React, TypeScript, Tailwind CSS, D3.js, Mapbox GL
+- Backend & Data: Node.js, Python/Pandas, PostgreSQL/Prisma, SQL, REST APIs
 
 FLAGSHIP PROJECTS:
 1. LeadFlow NYC: Off-Market Property Intelligence & Distress Scoring (Next.js 16, TypeScript, Supabase, Mapbox, ACRIS/DOF)
@@ -40,8 +40,9 @@ FLAGSHIP PROJECTS:
    - Full event booking calendar and reservation modal executing Zod-validated parameterized SQL inserts.
 
 EXPERIENCE:
-- Full-Stack Product Engineer | Independent Engineering & Products (2024 - Present)
-- Software Engineer | Product & Tech Solutions (2022 - 2024)
+- Founder, KTech Studio | New York, NY (2026 - Present)
+- AI Program (L3 Cohort), Pursuit | Long Island City, NY (2026 - Present)
+- Security Site Supervisor, Allied Universal | Buffalo, NY (2022 - 2023)
     `.trim();
 
     if (navigator.clipboard) {
