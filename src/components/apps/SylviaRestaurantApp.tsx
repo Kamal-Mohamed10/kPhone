@@ -1,255 +1,453 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Calendar, Users, MapPin, Utensils, CheckCircle2, Clock } from 'lucide-react';
+import Image from 'next/image';
 
-interface EventItem {
+interface SylviaEvent {
   id: string;
+  slug: string;
   title: string;
-  date: string;
-  time: string;
-  room: string;
   description: string;
-  seatsRemaining: number;
+  startDate: string;
+  endDate: string | null;
+  startTime: string;
+  endTime: string | null;
+  dayLabel: string;
+  recurrenceType: string;
+  recurring: boolean;
+  imageUrl: string;
 }
 
-interface Reservation {
-  id: string;
-  eventTitle: string;
-  guestName: string;
-  partySize: number;
-  time: string;
-  notes: string;
-}
-
-const EVENTS: EventItem[] = [
+const SEED_EVENTS: SylviaEvent[] = [
   {
-    id: 'gospel-brunch',
-    title: 'Sunday Gospel Brunch & Soul Classics',
-    date: 'Sun, Dec 21',
-    time: '11:30 AM – 3:00 PM',
-    room: 'Main Harlem Dining Room',
-    description: 'Live Harlem gospel choir paired with Sylvia’s world-famous fried chicken, waffles, and candied yams.',
-    seatsRemaining: 14,
+    id: '3446982',
+    slug: 'gospel-brunch',
+    title: 'Sylvia’s World Famous Gospel Brunch - Live Gospel Music',
+    description:
+      'Sunday Gospel Brunch in Harlem is one of the best ways to spend a Sunday! Enjoy uplifting live gospel music (1st & 2nd Sundays: Antoine Dolberry · 3rd Sundays: The Deborah Newallo Experience · 4th & 5th Sundays: Daria Jones) and legendary soul food.',
+    startDate: '2026-08-09',
+    endDate: '2027-02-28',
+    startTime: '12:30 PM',
+    endTime: '4:00 PM',
+    dayLabel: 'Every Sunday · Starting August 9th',
+    recurrenceType: 'Every',
+    recurring: true,
+    imageUrl: 'https://static.spotapps.co/spots/bc/26377939864ab69c65279c665258eb/w926',
   },
   {
-    id: 'jazz-supper',
-    title: 'Lenox Ave Live Jazz Supper Club',
-    date: 'Fri, Dec 26',
-    time: '7:00 PM – 10:30 PM',
-    room: 'The Also-Ran Lounge',
-    description: 'Intimate acoustic quartet evening featuring braised short ribs, collard greens, and peach cobbler.',
-    seatsRemaining: 9,
+    id: '2245906',
+    slug: 'national-drink-beer-day',
+    title: 'National Drink Beer Day',
+    description: 'Join us for National Drink Beer Day on Sept 28th and try one of our many craft brews!',
+    startDate: '2026-09-28',
+    endDate: null,
+    startTime: '11:00 AM',
+    endTime: '8:00 PM',
+    dayLabel: 'Monday September 28th',
+    recurrenceType: 'Does not Repeat',
+    recurring: false,
+    imageUrl: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?w=926&q=80',
   },
   {
-    id: 'nye-celebration',
-    title: 'New Year’s Eve Heritage Tasting Menu',
-    date: 'Wed, Dec 31',
-    time: '8:30 PM – 12:30 AM',
-    room: 'Grand Banquet Hall',
-    description: 'Four-course Southern hospitality tasting menu with midnight toast and live saxophone ensemble.',
-    seatsRemaining: 22,
+    id: '2297235',
+    slug: 'national-dessert-day',
+    title: 'National Dessert Day',
+    description: 'Indulge in dinner and a dessert on National Dessert Day!',
+    startDate: '2026-10-14',
+    endDate: null,
+    startTime: '11:00 AM',
+    endTime: '10:00 PM',
+    dayLabel: 'Wednesday October 14th',
+    recurrenceType: 'Does not Repeat',
+    recurring: false,
+    imageUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=926&q=80',
+  },
+  {
+    id: '2342013',
+    slug: 'halloween',
+    title: 'Halloween',
+    description: 'Bring your best costume and join us on Halloween!',
+    startDate: '2026-10-31',
+    endDate: null,
+    startTime: '11:00 AM',
+    endTime: '10:00 PM',
+    dayLabel: 'Saturday October 31st',
+    recurrenceType: 'Does not Repeat',
+    recurring: false,
+    imageUrl: 'https://images.unsplash.com/photo-1509557965875-b88c97052f0e?w=926&q=80',
+  },
+  {
+    id: '2487071',
+    slug: 'national-sandwich-day',
+    title: 'National Sandwich Day',
+    description: 'Because food tastes better between bread!',
+    startDate: '2026-11-03',
+    endDate: null,
+    startTime: '11:00 AM',
+    endTime: '8:00 PM',
+    dayLabel: 'Tuesday November 3rd',
+    recurrenceType: 'Does not Repeat',
+    recurring: false,
+    imageUrl: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=926&q=80',
+  },
+  {
+    id: '2415121',
+    slug: 'thanksgiving',
+    title: 'Thanksgiving',
+    description: 'Bring your friends and family by on Thanksgiving Day for a celebratory feast!',
+    startDate: '2026-11-26',
+    endDate: null,
+    startTime: '11:00 AM',
+    endTime: '10:00 PM',
+    dayLabel: 'Thursday November 26th',
+    recurrenceType: 'Does not Repeat',
+    recurring: false,
+    imageUrl: 'https://static.spotapps.co/spots/1f/e3d81c81894c86a52cd390751b676f/w926',
   },
 ];
 
-export default function SylviaRestaurantApp() {
-  const [viewMode, setViewMode] = useState<'pinboard' | 'agenda'>('pinboard');
-  const [selectedEvent, setSelectedEvent] = useState<EventItem>(EVENTS[0]);
-  const [guestName, setGuestName] = useState('');
-  const [partySize, setPartySize] = useState(4);
-  const [notes, setNotes] = useState('');
-  const [error, setError] = useState('');
-  const [reservations, setReservations] = useState<Reservation[]>([
-    {
-      id: 'RES-8842',
-      eventTitle: 'Sunday Gospel Brunch & Soul Classics',
-      guestName: 'Marcus Vance',
-      partySize: 4,
-      time: 'Sun, Dec 21 • 11:30 AM',
-      notes: 'Window booth preferred',
-    },
-  ]);
+const PACKAGE_MENUS = [
+  { id: 'fs-brunch-golden', name: 'Family Style Brunch — Golden', price: 30, summary: '2 entrées · brunch classics', min: 11 },
+  { id: 'fs-lunch', name: 'Family Style Lunch', price: 32, summary: '2 entrées · 2 sides · soft drinks', min: 11 },
+  { id: 'fs-dinner', name: 'Family Style Dinner', price: 43, summary: '2 entrées · dessert · soft drinks', min: 11 },
+  { id: 'golden-buffet', name: 'Golden Buffet (Private Event)', price: 40, summary: '2 entrées · 3 sides · dessert', min: 25 },
+];
 
-  const handleBook = (e: React.FormEvent) => {
+export default function SylviaRestaurantApp() {
+  const [view, setView] = useState<'pinboard' | 'agenda' | 'calendar'>('pinboard');
+  const [monthFilter, setMonthFilter] = useState<string>('all');
+  const [selectedEvent, setSelectedEvent] = useState<SylviaEvent | null>(null);
+  const [partySize, setPartySize] = useState(4);
+  const [selectedPkg, setSelectedPkg] = useState<string | null>(null);
+  const [guestName, setGuestName] = useState('');
+  const [email, setEmail] = useState('');
+  const [notes, setNotes] = useState('');
+  const [confirmed, setConfirmed] = useState<{ id: string; eventTitle: string; partySize: number } | null>(null);
+
+  const visibleEvents = SEED_EVENTS.filter((e) => {
+    if (monthFilter === 'all') return true;
+    return e.startDate.slice(5, 7) === monthFilter || e.recurring;
+  });
+
+  const qualifyingMenus = PACKAGE_MENUS.filter((m) => partySize >= m.min);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (guestName.trim().length < 2) {
-      setError('Please enter a guest name (minimum 2 characters).');
-      return;
-    }
-    if (partySize < 1 || partySize > selectedEvent.seatsRemaining) {
-      setError(`Party size must be between 1 and ${selectedEvent.seatsRemaining} available seats.`);
-      return;
-    }
-    setError('');
-    const newRes: Reservation = {
-      id: `RES-${Math.floor(1000 + Math.random() * 8999)}`,
+    if (!selectedEvent || !guestName.trim()) return;
+    setConfirmed({
+      id: `SYL-${Math.floor(1000 + Math.random() * 8999)}`,
       eventTitle: selectedEvent.title,
-      guestName: guestName.trim(),
       partySize,
-      time: `${selectedEvent.date} • ${selectedEvent.time.split('–')[0].trim()}`,
-      notes: notes.trim() || 'Standard dining room seating',
-    };
-    setReservations((prev) => [newRes, ...prev]);
+    });
     setGuestName('');
+    setEmail('');
     setNotes('');
   };
 
   return (
-    <div className="space-y-6">
-      {/* Venue Banner */}
-      <div className="rounded-2xl border border-rose-500/25 bg-gradient-to-r from-rose-950/70 via-slate-900 to-amber-950/50 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-400">
-            <Utensils className="h-3.5 w-3.5" />
-            328 Malcolm X Blvd, Harlem NYC
+    <div className="min-h-full bg-[#331F52] text-white font-serif">
+      {/* Black Top Logo Chrome (exact Sylvia's header) */}
+      <header className="bg-black border-b border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-3">
+          <div className="flex items-center gap-3">
+            <Image
+              src="https://static.spotapps.co/website_images/ab_websites/10649_website_v1/logo.png"
+              alt="Sylvia's Restaurant logo"
+              width={130}
+              height={60}
+              unoptimized
+              className="h-12 w-auto object-contain"
+            />
           </div>
-          <h2 className="text-xl font-black text-white">Sylvia&apos;s Events &amp; Table Reservations</h2>
-          <p className="text-xs text-slate-300">
-            Select an upcoming Harlem dining event and book a validated party-size table reservation.
+          <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-white/80">
+            <span>(212)-996-0660</span>
+            <span>info@sylviasrestaurant.com</span>
+            <span className="text-[#F5C552] font-semibold">328 Malcolm X Blvd, Harlem NYC</span>
+          </div>
+        </div>
+
+        {/* Purple Nav Tabs Bar (#331F52) */}
+        <div className="bg-[#331F52] shadow-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-6 px-5 py-2.5 text-sm font-sans font-semibold tracking-wide uppercase">
+            <span className="text-white/75">Menu</span>
+            <span className="text-white/75">Catering / Parties</span>
+            <span className="text-[#F5C552] border-b-2 border-[#F5C552] pb-0.5">Events</span>
+            <span className="text-white/75">News</span>
+            <span className="text-white/75">Gift Cards</span>
+            <span className="text-white/75">Reserve</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-6xl px-5 py-8 space-y-6">
+        <div className="text-center space-y-1">
+          <h1 className="text-4xl font-bold tracking-tight text-[#F5C552]">Events</h1>
+          <p className="font-sans text-sm text-white/80">
+            Queen of Soul Food · Click any event to reserve a table or large-party package
           </p>
         </div>
-        <div className="flex rounded-full border border-white/10 bg-black/40 p-1 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setViewMode('pinboard')}
-            className={`rounded-full px-3 py-1 transition-colors ${
-              viewMode === 'pinboard' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Pinboard
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('agenda')}
-            className={`rounded-full px-3 py-1 transition-colors ${
-              viewMode === 'agenda' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Agenda
-          </button>
-        </div>
-      </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        {/* Events List */}
-        <div className={`lg:col-span-3 ${viewMode === 'pinboard' ? 'grid gap-4 sm:grid-cols-2' : 'space-y-3'}`}>
-          {EVENTS.map((ev) => {
-            const isSelected = selectedEvent.id === ev.id;
-            return (
-              <div
-                key={ev.id}
-                onClick={() => setSelectedEvent(ev)}
-                className={`cursor-pointer rounded-2xl border p-4 transition-all ${
-                  isSelected
-                    ? 'border-rose-500 bg-rose-950/30 shadow-lg'
-                    : 'border-white/10 bg-slate-900/60 hover:border-white/25'
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-black/25 p-3 font-sans">
+          <div className="flex flex-wrap gap-2">
+            {(['pinboard', 'agenda', 'calendar'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setView(v)}
+                className={`rounded px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  view === v
+                    ? 'bg-[#F5C552] text-[#2d2440]'
+                    : 'bg-white/10 text-white hover:bg-white/20'
                 }`}
               >
-                <div className="flex items-center justify-between text-[11px] font-bold text-rose-300">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="h-3 w-3" /> {ev.date}
-                  </span>
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-slate-200">
-                    {ev.seatsRemaining} seats left
-                  </span>
-                </div>
-                <h3 className="mt-2 text-sm font-bold text-white">{ev.title}</h3>
-                <p className="mt-1 text-xs text-slate-300 leading-relaxed">{ev.description}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-400 pt-2 border-t border-white/10">
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" /> {ev.time}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <MapPin className="h-3 w-3" /> {ev.room}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+                {v}
+              </button>
+            ))}
+          </div>
+
+          <select
+            value={monthFilter}
+            onChange={(e) => setMonthFilter(e.target.value)}
+            className="rounded bg-[#F5C552] px-3 py-1.5 text-xs font-bold text-[#2d2440] outline-none"
+          >
+            <option value="all">All months</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+          </select>
         </div>
 
-        {/* Reservation Form + Confirmed Bookings */}
-        <div className="lg:col-span-2 space-y-4">
-          <form
-            onSubmit={handleBook}
-            className="rounded-2xl border border-white/10 bg-slate-900/70 p-5 space-y-3.5"
+        {/* Pinboard / Agenda View */}
+        {view !== 'calendar' && (
+          <div
+            className={
+              view === 'pinboard'
+                ? 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
+                : 'space-y-4'
+            }
           >
-            <h3 className="text-sm font-bold text-white">Reserve: {selectedEvent.title}</h3>
-            {error && (
-              <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-                {error}
-              </p>
-            )}
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-400">Guest Full Name</label>
-              <input
-                type="text"
-                value={guestName}
-                onChange={(e) => setGuestName(e.target.value)}
-                placeholder="e.g. Jordan Ellis"
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white outline-none focus:border-rose-400"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-400 flex items-center justify-between">
-                <span>Party Size</span>
-                <span className="text-rose-400 font-bold">{partySize} Guests</span>
-              </label>
-              <input
-                type="range"
-                min={1}
-                max={10}
-                value={partySize}
-                onChange={(e) => setPartySize(Number(e.target.value))}
-                className="w-full accent-rose-500"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-400">Seating / Dietary Notes</label>
-              <input
-                type="text"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Birthday celebration, high chair, etc."
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white outline-none focus:border-rose-400"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white hover:bg-rose-500 active:scale-[0.99] transition-all"
-            >
-              Confirm Table Reservation
-            </button>
-          </form>
-
-          <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Confirmed Bookings ({reservations.length})
-            </h4>
-            {reservations.map((r) => (
-              <div key={r.id} className="rounded-xl border border-white/10 bg-black/40 p-3 text-xs space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                    {r.guestName}
-                  </span>
-                  <span className="font-mono text-[11px] text-rose-300">{r.id}</span>
+            {visibleEvents.map((ev) => (
+              <div
+                key={ev.id}
+                onClick={() => {
+                  setSelectedEvent(ev);
+                  setConfirmed(null);
+                }}
+                className={`cursor-pointer overflow-hidden rounded-sm bg-white text-[#2d2440] shadow-xl transition-transform hover:-translate-y-1 ${
+                  view === 'agenda' ? 'flex flex-col sm:flex-row' : 'flex flex-col'
+                }`}
+              >
+                <div className={view === 'agenda' ? 'sm:w-64 shrink-0' : 'aspect-[3/2] w-full'}>
+                  <Image
+                    src={ev.imageUrl}
+                    alt={ev.title}
+                    width={600}
+                    height={400}
+                    unoptimized
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-                <p className="text-slate-300">{r.eventTitle}</p>
-                <div className="flex items-center justify-between text-[11px] text-slate-400">
-                  <span>{r.time}</span>
-                  <span className="flex items-center gap-1">
-                    <Users className="h-3 w-3" /> Party of {r.partySize}
-                  </span>
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-2">
+                  <div>
+                    <h2 className="text-lg font-bold leading-snug text-[#331F52]">{ev.title}</h2>
+                    <p className="mt-1 font-sans text-xs font-bold uppercase tracking-wide text-[#946400]">
+                      {ev.dayLabel}
+                    </p>
+                    <p className="mt-2 font-sans text-xs text-slate-700 leading-relaxed line-clamp-3">
+                      {ev.description}
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t border-slate-200 flex items-center justify-between font-sans text-xs font-bold text-[#331F52]">
+                    <span>
+                      {ev.startTime} – {ev.endTime}
+                    </span>
+                    <span className="rounded bg-[#F5C552] px-2.5 py-1 text-[#2d2440]">
+                      Reserve →
+                    </span>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
+        )}
+
+        {/* Calendar Grid View */}
+        {view === 'calendar' && (
+          <div className="rounded bg-white p-5 text-[#2d2440] font-sans">
+            <h2 className="text-lg font-bold text-[#331F52] mb-4">2026 Events Schedule</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleEvents.map((ev) => (
+                <div
+                  key={ev.id}
+                  onClick={() => {
+                    setSelectedEvent(ev);
+                    setConfirmed(null);
+                  }}
+                  className="cursor-pointer rounded border border-[#331F52]/20 bg-[#fff9e8] p-4 hover:border-[#331F52]"
+                >
+                  <div className="text-xs font-bold text-[#946400]">{ev.startDate}</div>
+                  <div className="mt-1 font-bold text-[#331F52]">{ev.title}</div>
+                  <div className="mt-1 text-xs text-slate-600">
+                    {ev.startTime} – {ev.endTime}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Two-Column Sylvia's Modal (gold info/form + left photo/packages) */}
+      {selectedEvent && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 font-sans"
+          onClick={() => setSelectedEvent(null)}
+        >
+          <div
+            className="relative grid max-h-[90vh] w-full max-w-4xl overflow-hidden rounded bg-[#f5c552] text-[#2d2440] shadow-2xl md:grid-cols-[42%_58%]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Left column: Photo + Large-party packages */}
+            <div className="flex flex-col bg-[#e8b63e] overflow-y-auto">
+              <div className="h-56 shrink-0 overflow-hidden">
+                <Image
+                  src={selectedEvent.imageUrl}
+                  alt={selectedEvent.title}
+                  width={600}
+                  height={400}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="p-4 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#4a3610]">
+                  Large Party Packages (11+ Guests)
+                </p>
+                {qualifyingMenus.length === 0 ? (
+                  <p className="text-xs text-[#4a3610]/85">
+                    Increase party size to 11+ guests to unlock Sylvia&apos;s Family Style &amp; Private Event packages.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {qualifyingMenus.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setSelectedPkg(selectedPkg === m.id ? null : m.id)}
+                        className={`w-full rounded border p-2.5 text-left text-xs transition-colors ${
+                          selectedPkg === m.id
+                            ? 'border-[#331F52] bg-[#331F52] text-white'
+                            : 'border-[#4a3610]/20 bg-white/70 text-[#2d2440]'
+                        }`}
+                      >
+                        <div className="flex justify-between font-bold">
+                          <span>{m.name}</span>
+                          <span>${m.price}/guest</span>
+                        </div>
+                        <div className="opacity-80 mt-0.5">{m.summary}</div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right column: Event details + Reservation Form */}
+            <div className="overflow-y-auto p-6 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="font-serif text-2xl font-bold text-[#331F52]">
+                    {selectedEvent.title}
+                  </h2>
+                  <p className="text-xs font-bold uppercase text-[#4a3610] mt-1">
+                    {selectedEvent.dayLabel} · {selectedEvent.startTime} – {selectedEvent.endTime}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEvent(null)}
+                  className="h-8 w-8 rounded-full bg-black/15 text-lg font-bold text-[#2d2440] hover:bg-black/25"
+                >
+                  ×
+                </button>
+              </div>
+
+              <p className="text-xs leading-relaxed text-[#2d2440]/90">{selectedEvent.description}</p>
+
+              {confirmed ? (
+                <div className="rounded border border-[#331F52] bg-white p-4 space-y-1 text-xs">
+                  <div className="font-bold text-[#331F52] text-sm">
+                    Reservation Confirmed ({confirmed.id})
+                  </div>
+                  <p>
+                    Booked table for <strong>{confirmed.partySize} guests</strong> at{' '}
+                    <strong>{confirmed.eventTitle}</strong>.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-3 border-t border-black/20 pt-3 text-xs">
+                  <h3 className="text-sm font-bold text-[#2d2440]">Reserve a Table</h3>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block font-bold mb-1">Guest Name</label>
+                      <input
+                        type="text"
+                        required
+                        value={guestName}
+                        onChange={(e) => setGuestName(e.target.value)}
+                        placeholder="Full name"
+                        className="w-full rounded border border-black/20 bg-white px-3 py-2 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-bold mb-1">Email</label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="w-full rounded border border-black/20 bg-white px-3 py-2 outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block font-bold mb-1">
+                      Party Size: <span className="text-[#331F52]">{partySize} guests</span>
+                    </label>
+                    <input
+                      type="range"
+                      min={1}
+                      max={30}
+                      value={partySize}
+                      onChange={(e) => setPartySize(Number(e.target.value))}
+                      className="w-full accent-[#331F52]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold mb-1">Notes</label>
+                    <input
+                      type="text"
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Dietary notes or celebration details"
+                      className="w-full rounded border border-black/20 bg-white px-3 py-2 outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full rounded bg-[#331F52] py-2.5 font-bold text-[#F5C552] hover:bg-[#25153d]"
+                  >
+                    Confirm Reservation
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

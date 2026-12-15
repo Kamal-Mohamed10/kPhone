@@ -1,148 +1,257 @@
 'use client';
 
-import React, { useState } from 'react';
-import { TrendingUp, Download } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { SALES_CSV_DATA } from '@/data/salesCsvData';
 
-interface SalesRecord {
-  month: string;
-  region: 'North America' | 'Europe' | 'APAC';
-  category: 'Enterprise SaaS' | 'Hardware' | 'Advisory';
-  revenue: number;
-  marginPct: number;
-  orders: number;
+const PYTHON_SOURCE = `import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("sales.csv")
+print(df.head())
+
+# Top 5 products by Total Revenue
+top_products = df.groupby("Item Type")["Total Revenue"].sum().sort_values(ascending=False).head(5)
+print("Top 5 Products:\\n", top_products)
+
+# Monthly sales trends by Ship Date
+df["Ship Date"] = pd.to_datetime(df["Ship Date"])
+df["Month"] = df["Ship Date"].dt.to_period("M")
+monthly_sales = df.groupby("Month")["Total Revenue"].sum()
+monthly_sales.plot()
+plt.title("Monthly Sales")
+plt.show()`;
+
+function toYearMonth(shipDate: string) {
+  const [m, , y] = shipDate.split('/');
+  return `${y}-${m.padStart(2, '0')}`;
 }
 
-const DATASET: SalesRecord[] = [
-  { month: 'Jan', region: 'North America', category: 'Enterprise SaaS', revenue: 142000, marginPct: 78, orders: 310 },
-  { month: 'Feb', region: 'North America', category: 'Hardware', revenue: 118000, marginPct: 44, orders: 420 },
-  { month: 'Mar', region: 'Europe', category: 'Enterprise SaaS', revenue: 164000, marginPct: 81, orders: 355 },
-  { month: 'Apr', region: 'APAC', category: 'Advisory', revenue: 98000, marginPct: 68, orders: 190 },
-  { month: 'May', region: 'North America', category: 'Enterprise SaaS', revenue: 189000, marginPct: 82, orders: 410 },
-  { month: 'Jun', region: 'Europe', category: 'Hardware', revenue: 151000, marginPct: 47, orders: 515 },
-  { month: 'Jul', region: 'APAC', category: 'Enterprise SaaS', revenue: 173000, marginPct: 79, orders: 390 },
-  { month: 'Aug', region: 'North America', category: 'Advisory', revenue: 212000, marginPct: 72, orders: 440 },
-];
-
 export default function SalesAnalyticsApp() {
-  const [region, setRegion] = useState<string>('All');
-  const [category, setCategory] = useState<string>('All');
+  const [regionFilter, setRegionFilter] = useState<string>('All');
+  const [channelFilter, setChannelFilter] = useState<string>('All');
+  const [showCode, setShowCode] = useState(false);
 
-  const filtered = DATASET.filter(
-    (r) => (region === 'All' || r.region === region) && (category === 'All' || r.category === category)
+  const regions = useMemo(
+    () => ['All', ...Array.from(new Set(SALES_CSV_DATA.map((r) => r.region))).sort()],
+    []
   );
 
-  const totalRevenue = filtered.reduce((sum, r) => sum + r.revenue, 0);
-  const totalOrders = filtered.reduce((sum, r) => sum + r.orders, 0);
-  const avgMargin = filtered.length
-    ? (filtered.reduce((sum, r) => sum + r.marginPct, 0) / filtered.length).toFixed(1)
-    : '0.0';
-  const maxRev = Math.max(...filtered.map((r) => r.revenue), 1);
+  const filtered = useMemo(
+    () =>
+      SALES_CSV_DATA.filter(
+        (r) =>
+          (regionFilter === 'All' || r.region === regionFilter) &&
+          (channelFilter === 'All' || r.channel === channelFilter)
+      ),
+    [regionFilter, channelFilter]
+  );
 
-  const handleExportCsv = () => {
-    const header = 'Month,Region,Category,Revenue,MarginPct,Orders\n';
-    const body = filtered
-      .map((r) => `${r.month},${r.region},${r.category},${r.revenue},${r.marginPct},${r.orders}`)
-      .join('\n');
-    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'sales-cohort-analytics.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+  const totalRevenue = filtered.reduce((s, r) => s + r.totalRevenue, 0);
+  const totalProfit = filtered.reduce((s, r) => s + r.totalProfit, 0);
+  const totalUnits = filtered.reduce((s, r) => s + r.unitsSold, 0);
+
+  const top5Products = useMemo(() => {
+    const map: Record<string, number> = {};
+    filtered.forEach((r) => {
+      map[r.itemType] = (map[r.itemType] || 0) + r.totalRevenue;
+    });
+    return Object.entries(map)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+  }, [filtered]);
+
+  const monthlySeries = useMemo(() => {
+    const map: Record<string, number> = {};
+    filtered.forEach((r) => {
+      const ym = toYearMonth(r.shipDate);
+      map[ym] = (map[ym] || 0) + r.totalRevenue;
+    });
+    return Object.entries(map).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [filtered]);
+
+  const maxProductRev = Math.max(...top5Products.map(([, v]) => v), 1);
+  const maxMonthRev = Math.max(...monthlySeries.map(([, v]) => v), 1);
 
   return (
-    <div className="space-y-6">
-      {/* Filter Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-bold text-slate-400">Region:</span>
-          {['All', 'North America', 'Europe', 'APAC'].map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRegion(r)}
-              className={`rounded-full px-3 py-1 font-bold transition-colors ${
-                region === r ? 'bg-purple-600 text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10'
-              }`}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
+    <div className="min-h-full bg-slate-50 text-slate-900 py-6 px-4">
+      <div className="mx-auto max-w-6xl space-y-6">
+        {/* Python / Pandas Script Header */}
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-mono font-bold text-purple-700">
+              <span>sales_analysis.py</span>
+              <span className="rounded bg-purple-100 px-2 py-0.5">Python · Pandas · Matplotlib</span>
+            </div>
+            <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
+              Sales Performance Analysis ({filtered.length} / {SALES_CSV_DATA.length} rows from sales.csv)
+            </h1>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-bold text-slate-400">Cohort:</span>
-          {['All', 'Enterprise SaaS', 'Hardware', 'Advisory'].map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCategory(c)}
-              className={`rounded-full px-3 py-1 font-bold transition-colors ${
-                category === c ? 'bg-sky-600 text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10'
-              }`}
-            >
-              {c}
-            </button>
-          ))}
           <button
             type="button"
-            onClick={handleExportCsv}
-            className="flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-bold text-white hover:bg-white/15"
+            onClick={() => setShowCode((s) => !s)}
+            className="rounded-lg border border-slate-300 bg-slate-100 px-3.5 py-2 text-xs font-mono font-bold text-slate-800 hover:bg-slate-200"
           >
-            <Download className="h-3 w-3" /> Export CSV
+            {showCode ? 'Hide sales_analysis.py' : 'View sales_analysis.py'}
           </button>
         </div>
-      </div>
 
-      {/* KPI Strip */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-purple-500/20 bg-slate-900/70 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aggregated Revenue</p>
-          <p className="mt-1 text-2xl font-black text-white">${totalRevenue.toLocaleString()}</p>
-          <p className="mt-1 text-xs text-emerald-400 flex items-center gap-1">
-            <TrendingUp className="h-3.5 w-3.5" /> +18.4% YoY Cohort Velocity
-          </p>
-        </div>
-        <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Gross Margin Avg</p>
-          <p className="mt-1 text-2xl font-black text-purple-400">{avgMargin}%</p>
-          <p className="mt-1 text-xs text-slate-400">Weighted across {filtered.length} periods</p>
-        </div>
-        <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Processed Orders</p>
-          <p className="mt-1 text-2xl font-black text-sky-400">{totalOrders.toLocaleString()}</p>
-          <p className="mt-1 text-xs text-slate-400">SQL GROUP BY Cohort Slice</p>
-        </div>
-      </div>
-
-      {/* Seasonality Bar Chart */}
-      <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-5 space-y-4">
-        <h3 className="text-sm font-bold text-white">Monthly Revenue Seasonality &amp; Margin Curve</h3>
-        {filtered.length === 0 ? (
-          <p className="py-8 text-center text-xs text-slate-400">No records match the selected region &amp; cohort.</p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 items-end h-52 pt-4">
-            {filtered.map((item) => {
-              const heightPct = Math.max(16, Math.round((item.revenue / maxRev) * 100));
-              return (
-                <div key={item.month} className="flex flex-col items-center justify-end h-full gap-1.5">
-                  <span className="text-[10px] font-mono text-purple-300">
-                    ${Math.round(item.revenue / 1000)}k
-                  </span>
-                  <div
-                    className="w-full max-w-[44px] rounded-t-lg bg-gradient-to-t from-purple-600 to-sky-400 transition-all duration-300"
-                    style={{ height: `${heightPct}%` }}
-                    title={`${item.month}: $${item.revenue.toLocaleString()} (${item.marginPct}% margin)`}
-                  />
-                  <span className="text-xs font-bold text-white">{item.month}</span>
-                  <span className="text-[10px] text-slate-400">{item.marginPct}% GM</span>
-                </div>
-              );
-            })}
-          </div>
+        {showCode && (
+          <pre className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs font-mono text-emerald-300 shadow-md">
+            {PYTHON_SOURCE}
+          </pre>
         )}
+
+        {/* Filters */}
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs flex flex-wrap items-center gap-3 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-slate-600">Region:</span>
+            <select
+              value={regionFilter}
+              onChange={(e) => setRegionFilter(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium"
+            >
+              {regions.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold text-slate-600">Sales Channel:</span>
+            {['All', 'Online', 'Offline'].map((ch) => (
+              <button
+                key={ch}
+                type="button"
+                onClick={() => setChannelFilter(ch)}
+                className={`rounded-full px-3 py-1 font-bold ${
+                  channelFilter === ch
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {ch}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Metrics */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="text-xs font-bold uppercase text-slate-500">Total Revenue</div>
+            <div className="mt-1 text-2xl font-black text-slate-900">
+              ${totalRevenue.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="text-xs font-bold uppercase text-slate-500">Total Profit</div>
+            <div className="mt-1 text-2xl font-black text-emerald-700">
+              ${totalProfit.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="text-xs font-bold uppercase text-slate-500">Units Sold</div>
+            <div className="mt-1 text-2xl font-black text-purple-700">
+              {totalUnits.toLocaleString()}
+            </div>
+          </div>
+        </div>
+
+        {/* Top 5 Products + Matplotlib Monthly Sales Plot */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            <h2 className="text-sm font-bold text-slate-900 font-mono">
+              top_products = df.groupby(&quot;Item Type&quot;)[&quot;Total Revenue&quot;].sum().head(5)
+            </h2>
+            <div className="space-y-3">
+              {top5Products.map(([name, val]) => (
+                <div key={name} className="space-y-1 text-xs">
+                  <div className="flex justify-between font-semibold">
+                    <span>{name}</span>
+                    <span className="font-mono">${val.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                  </div>
+                  <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-purple-600"
+                      style={{ width: `${Math.round((val / maxProductRev) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Matplotlib-style Monthly Sales Chart */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900">Monthly Sales (plt.show())</h2>
+              <span className="text-[11px] font-mono text-slate-500">{monthlySeries.length} months</span>
+            </div>
+            <div className="border border-slate-300 bg-white p-3 rounded-lg">
+              <svg viewBox="0 0 600 180" className="w-full h-44">
+                <line x1="30" y1="155" x2="585" y2="155" stroke="#94a3b8" strokeWidth="1" />
+                <line x1="30" y1="15" x2="30" y2="155" stroke="#94a3b8" strokeWidth="1" />
+                {monthlySeries.length > 1 && (
+                  <polyline
+                    fill="none"
+                    stroke="#1f77b4"
+                    strokeWidth="2"
+                    points={monthlySeries
+                      .map(([, val], idx) => {
+                        const x = 35 + (idx / Math.max(monthlySeries.length - 1, 1)) * 540;
+                        const y = 150 - (val / maxMonthRev) * 130;
+                        return `${x.toFixed(1)},${y.toFixed(1)}`;
+                      })
+                      .join(' ')}
+                  />
+                )}
+              </svg>
+              <div className="flex justify-between text-[10px] font-mono text-slate-500 px-2">
+                <span>{monthlySeries[0]?.[0] || ''}</span>
+                <span>Ship Date (Month)</span>
+                <span>{monthlySeries[monthlySeries.length - 1]?.[0] || ''}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* df.head() Table */}
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+          <h2 className="text-sm font-bold font-mono text-slate-900">df.head(8) — sales.csv</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500 font-mono">
+                  <th className="py-2 pr-3">Region</th>
+                  <th className="py-2 pr-3">Country</th>
+                  <th className="py-2 pr-3">Item Type</th>
+                  <th className="py-2 pr-3">Channel</th>
+                  <th className="py-2 pr-3">Ship Date</th>
+                  <th className="py-2 pr-3">Units</th>
+                  <th className="py-2">Total Revenue</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filtered.slice(0, 8).map((row) => (
+                  <tr key={row.orderId} className="hover:bg-slate-50">
+                    <td className="py-2 pr-3">{row.region}</td>
+                    <td className="py-2 pr-3 font-medium">{row.country}</td>
+                    <td className="py-2 pr-3">{row.itemType}</td>
+                    <td className="py-2 pr-3">{row.channel}</td>
+                    <td className="py-2 pr-3 font-mono">{row.shipDate}</td>
+                    <td className="py-2 pr-3 font-mono">{row.unitsSold.toLocaleString()}</td>
+                    <td className="py-2 font-mono font-bold text-slate-900">
+                      ${row.totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   );
