@@ -217,7 +217,7 @@ export default function InteractiveMockup({
         </div>
 
         {/* Scenario Switcher */}
-        <div className="mb-2 flex items-center gap-1.5">
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
           <span className="text-[10px] text-slate-400 font-bold uppercase">Test Ticket:</span>
           {scenarios.map((s, idx) => (
             <button
@@ -245,7 +245,7 @@ export default function InteractiveMockup({
 
         {/* Triage Decision Card */}
         <div className="mt-2.5 rounded-xl border border-purple-500/30 bg-purple-950/20 p-3 space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-2">
               <span className={`rounded-md border px-2 py-0.5 text-xs font-black ${current.badgeColor}`}>
                 {current.tier} • {current.sla}

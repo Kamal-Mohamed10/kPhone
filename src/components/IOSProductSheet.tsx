@@ -83,7 +83,7 @@ export default function IOSProductSheet({
         </div>
 
         {/* Scrollable Sheet Content */}
-        <div className="overflow-y-auto px-5 pb-8 space-y-5">
+        <div className="overflow-y-auto overflow-x-hidden px-5 pb-8 space-y-5">
           {/* 1. Header Block: 104px Squircle + Title + GET + Actions */}
           <div className="flex items-start gap-4 pt-2">
             <SquircleIcon
@@ -99,7 +99,7 @@ export default function IOSProductSheet({
                 {project.subtitle}
               </p>
 
-              <div className="mt-3.5 flex items-center gap-2">
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 <AppleGetButton
                   isInstalled={isInstalled}
                   onInstall={() => onToggleInstall(project.id)}
@@ -142,7 +142,7 @@ export default function IOSProductSheet({
 
           {/* 2. Authentic iOS 5-Column Metadata Carousel with Hairline Dividers */}
           <div className="flex items-center justify-between border-y border-slate-200/60 py-3 text-center dark:border-white/10">
-            <div className="flex-1 px-1">
+            <div className="flex-1 min-w-0 px-1">
               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">120 RATINGS</p>
               <div className="mt-0.5 flex items-center justify-center gap-1 font-black text-sm">
                 <span>5.0</span>
@@ -153,7 +153,7 @@ export default function IOSProductSheet({
 
             <div className="h-7 w-px bg-slate-200 dark:bg-white/10" />
 
-            <div className="flex-1 px-1">
+            <div className="flex-1 min-w-0 px-1">
               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">CHART</p>
               <p className="mt-0.5 font-black text-sm text-[#007AFF] dark:text-[#0A84FF]">#1</p>
               <p className="text-[9px] text-slate-400 truncate">{project.category}</p>
@@ -161,7 +161,7 @@ export default function IOSProductSheet({
 
             <div className="h-7 w-px bg-slate-200 dark:bg-white/10" />
 
-            <div className="flex-1 px-1">
+            <div className="flex-1 min-w-0 px-1">
               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">AGE</p>
               <p className="mt-0.5 font-black text-sm text-slate-900 dark:text-white">4+</p>
               <p className="text-[9px] text-slate-400">Years</p>
@@ -169,7 +169,7 @@ export default function IOSProductSheet({
 
             <div className="h-7 w-px bg-slate-200 dark:bg-white/10" />
 
-            <div className="flex-1 px-1">
+            <div className="flex-1 min-w-0 px-1">
               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">DEVELOPER</p>
               <p className="mt-0.5 font-bold text-xs text-slate-900 dark:text-white truncate">Kamal M.</p>
               <p className="text-[9px] text-slate-400">Solo</p>

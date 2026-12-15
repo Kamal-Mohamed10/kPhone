@@ -37,18 +37,18 @@ export default function InTheLabView({ projects, onOpenSheet }: InTheLabViewProp
             className="group cursor-pointer rounded-[24px] border border-white/20 bg-white/70 p-4 shadow-md backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/60 transition-all hover:scale-[1.01] active:scale-[0.99]"
           >
             <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <SquircleIcon
                   iconName={project.iconName}
                   gradient={project.iconGradient}
                   size="md"
                 />
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-purple-500 transition-colors">
                       {project.title}
                     </h3>
-                    <span className="rounded-full bg-purple-500/15 px-2 py-0.5 text-[9px] font-bold text-purple-600 dark:text-purple-300">
+                    <span className="shrink-0 rounded-full bg-purple-500/15 px-2 py-0.5 text-[9px] font-bold text-purple-600 dark:text-purple-300">
                       {project.status}
                     </span>
                   </div>
@@ -77,7 +77,7 @@ export default function InTheLabView({ projects, onOpenSheet }: InTheLabViewProp
                 ))}
               </div>
 
-              <span className="text-xs font-bold text-purple-500 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              <span className="shrink-0 whitespace-nowrap text-xs font-bold text-purple-500 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                 Inspect Spec →
               </span>
             </div>

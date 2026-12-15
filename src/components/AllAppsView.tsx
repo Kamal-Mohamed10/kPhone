@@ -106,7 +106,7 @@ export default function AllAppsView({
       </div>
 
       {/* 4. Tech Stack Quick Sub-filters */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[10px]">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[10px] scrollbar-none">
         <span className="text-slate-400 font-bold uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
           <Filter className="h-3 w-3" /> Stack:
         </span>

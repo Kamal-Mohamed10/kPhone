@@ -54,15 +54,26 @@ export default function PhoneFrame({
   }[finish];
 
   return (
-    <div className="relative flex h-full max-h-full items-center justify-center select-none">
+    <div
+      className="relative flex h-full w-full items-center justify-center select-none"
+      style={{ containerType: 'size' }}
+    >
       {/* Outer ambient glow behind the phone */}
       <div
-        className={`pointer-events-none absolute h-[90%] w-[90%] max-w-[380px] rounded-[70px] bg-gradient-to-tr ${finishStyles.glow} blur-3xl filter transition-all duration-700`}
+        className={`pointer-events-none absolute rounded-[70px] bg-gradient-to-tr ${finishStyles.glow} blur-3xl filter transition-colors duration-700`}
+        style={{
+          width: 'min(90cqw, 400px)',
+          height: 'min(90cqh, 800px)',
+        }}
       />
 
-      {/* The Physical kPhone 16 Pro Mockup Chassis */}
+      {/* The Physical kPhone 16 Pro Mockup Chassis — locked proportions regardless of active tab */}
       <div
-        className={`relative h-full max-h-[820px] aspect-[390/844] max-w-[calc(100vw-2rem)] w-auto rounded-[50px] sm:rounded-[54px] p-[2.5px] border-[8px] sm:border-[10px] shadow-[0_25px_70px_rgba(0,0,0,0.7),0_10px_25px_rgba(0,0,0,0.5)] transition-all duration-500 flex flex-col ${finishStyles.outerBorder} ${finishStyles.outerBg}`}
+        style={{
+          width: 'min(calc(100cqw - 8px), 400px, calc(min(100cqh, 840px) * 400 / 840))',
+          height: 'min(100cqh, 840px, calc(min(calc(100cqw - 8px), 400px) * 840 / 400))',
+        }}
+        className={`relative shrink-0 min-w-0 rounded-[50px] sm:rounded-[54px] p-[2.5px] border-[8px] sm:border-[10px] shadow-[0_25px_70px_rgba(0,0,0,0.7),0_10px_25px_rgba(0,0,0,0.5)] transition-colors duration-500 flex flex-col ${finishStyles.outerBorder} ${finishStyles.outerBg}`}
       >
         {/* Specular outer metal reflection chamfer */}
         <div
@@ -86,7 +97,7 @@ export default function PhoneFrame({
         <div className={`pointer-events-none absolute -right-[9px] bottom-[9%] h-1 w-2 ${finishStyles.antenna}`} />
 
         {/* Inner OLED Glass Screen */}
-        <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[40px] sm:rounded-[44px] bg-[#000000] text-slate-100 shadow-[inset_0_0_8px_rgba(0,0,0,0.8)]">
+        <div className="relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[40px] sm:rounded-[44px] bg-[#000000] text-slate-100 shadow-[inset_0_0_8px_rgba(0,0,0,0.8)]">
           {/* iOS Top Status Bar */}
           <div className="relative shrink-0 z-40 flex items-center justify-between px-6 pt-3 pb-1 text-xs font-semibold text-white bg-black/60 backdrop-blur-md border-b border-white/5">
             {/* Time */}
@@ -113,13 +124,13 @@ export default function PhoneFrame({
           </div>
 
           {/* Main App Store Screen Content (Scrolls smoothly!) */}
-          <div className="relative flex-1 min-h-0 overflow-y-auto px-4 pt-1.5 pb-3 scrollbar-none">
+          <div className="relative flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden px-4 pt-1.5 pb-3 scrollbar-none">
             {children}
           </div>
 
           {/* Docked Native iOS Tab Bar */}
           {bottomBar && (
-            <div className="shrink-0 z-40">
+            <div className="shrink-0 min-w-0 z-40">
               {bottomBar}
             </div>
           )}

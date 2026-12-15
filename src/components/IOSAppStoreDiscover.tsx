@@ -83,9 +83,9 @@ export default function IOSAppStoreDiscover({
 
             {/* Micro Live Simulation Callout */}
             <div className="mt-3.5 rounded-2xl border border-white/15 bg-black/40 p-3 backdrop-blur-md">
-              <div className="flex items-center justify-between text-[10px] pb-1.5 border-b border-white/10 text-emerald-400 font-bold uppercase tracking-wider">
-                <span>Subject Parcel: 742 Evergreen (BBL: 3-03421)</span>
-                <span className="text-slate-400 font-mono">Live NYC ACRIS</span>
+              <div className="flex items-center justify-between gap-2 text-[10px] pb-1.5 border-b border-white/10 text-emerald-400 font-bold uppercase tracking-wider">
+                <span className="truncate">Subject Parcel: 742 Evergreen (BBL: 3-03421)</span>
+                <span className="shrink-0 text-slate-400 font-mono">Live NYC ACRIS</span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center pt-2">
                 <div className="rounded-xl bg-white/5 py-1.5 px-1">
@@ -105,8 +105,8 @@ export default function IOSAppStoreDiscover({
           </div>
 
           {/* Authentic Apple Bottom Card Bar */}
-          <div className="flex items-center justify-between border-t border-white/10 bg-white/10 px-4 py-3 backdrop-blur-xl">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-white/10 px-4 py-3 backdrop-blur-xl">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <SquircleIcon
                 iconName={flagship.iconName}
                 gradient={flagship.iconGradient}
@@ -216,8 +216,8 @@ export default function IOSAppStoreDiscover({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/10 bg-white/10 px-4 py-3 backdrop-blur-xl">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-white/10 px-4 py-3 backdrop-blur-xl">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <SquircleIcon
                 iconName={triageApp.iconName}
                 gradient={triageApp.iconGradient}
