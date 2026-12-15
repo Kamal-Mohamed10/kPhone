@@ -502,32 +502,38 @@ export const PROJECTS: Project[] = [
 
 export const DEVELOPER_PROFILE = {
   name: 'Kamal Mohamed',
-  title: 'Full-Stack Product Engineer & Systems Builder',
-  tagline: 'Building real estate intelligence platforms, AI ticket triage engines, and high-performance web systems.',
-  location: 'Toronto / Remote',
-  status: 'Open to high-impact engineering & product roles',
-  bio: 'I am a full-stack software engineer passionate about turning raw municipal datasets, LLM pipelines, and backend architectures into intuitive, installable-feeling applications. From building LeadFlow NYC to off-market deal scoring and Groq-powered AI ticket triage, I design, ship, and iterate end-to-end products.',
+  title: 'AI Engineer & Builder',
+  tagline: 'Building AI triage systems, real estate intelligence platforms, and practical tools for small businesses.',
+  location: 'New York, NY',
+  status: 'Open to AI engineering & fellowship roles',
+  bio: 'AI engineer enrolled in Pursuit\'s AI program (L3 cohort, Long Island City) and founder of KTech Studio, helping NYC small businesses with websites and practical digital tools. I build and ship AI systems end to end — LLM message classification and SLA routing with Groq Llama 3.3 70B, public-data intelligence pipelines over live NYC registries, and full-stack products showcased in this portfolio. Bilingual in English and Somali, with a background leading a team of 10 in community-facing security work.',
   github: 'https://github.com/Kamal-Mohamed10',
-  linkedin: 'https://linkedin.com',
-  twitter: 'https://twitter.com',
-  email: 'kamal.mohamed@example.com',
+  linkedin: 'https://www.linkedin.com/in/kamal-mohamed10',
+  twitter: '',
+  email: 'kmohamed56@gmail.com',
   coreSkills: [
-    { category: 'Frontend', items: ['Next.js 16 / React 19', 'TypeScript', 'Tailwind CSS v4', 'Mapbox GL', 'HTML5 Canvas'] },
-    { category: 'Backend & Data', items: ['PostgreSQL / Supabase', 'Python / Pandas', 'Node.js', 'SQL Aggregation', 'REST APIs'] },
-    { category: 'AI & Systems', items: ['Groq Llama 3.3 70B', 'Deterministic SLA Urgency Scoring', 'Zod Schema Validation', 'jsPDF Reporting'] }
+    { category: 'AI & Systems', items: ['Groq Llama 3.3 70B', 'OpenAI API', 'Vercel AI SDK', 'LLM Classification & SLA Routing', 'Deterministic Urgency Scoring', 'NLP'] },
+    { category: 'Frontend', items: ['Next.js 16 / React', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'D3.js', 'Mapbox GL'] },
+    { category: 'Backend & Data', items: ['Node.js / Express', 'Python / Pandas', 'PostgreSQL / Prisma', 'SQL', 'REST APIs', 'Zod Schema Validation'] }
   ],
   experience: [
     {
-      role: 'Full-Stack Product Engineer',
-      company: 'Independent Engineering & Products',
-      period: '2024 — Present',
-      description: 'Architecting and launching LeadFlow NYC (off-market property intelligence), Customer Inbox Triage (Groq AI classifier), and full-stack web applications.'
+      role: 'Founder — KTech Studio',
+      company: 'New York, NY',
+      period: '2026 — Present',
+      description: 'Helping NYC small businesses improve their online presence: researched 100 local businesses, built a prospect database, and build homepage mockups for real owners (e.g., Martha\'s Hair Studio, Coffee Land), iterating from feedback and publishing only verified facts.'
     },
     {
-      role: 'Software Engineer',
-      company: 'Product & Tech Solutions',
-      period: '2022 — 2024',
-      description: 'Engineered high-scale web applications, data dashboards, and support ticket triage tools used for daily operational workflows.'
+      role: 'AI Program (L3 Cohort) — Pursuit',
+      company: 'Long Island City, NY',
+      period: '2026 — Present',
+      description: 'Enrolled in Pursuit\'s AI-focused builder program, shipping AI projects including LeadFlow NYC (off-market property intelligence) and Customer Inbox Triage (Groq AI classifier). NPower Tech Fundamentals completed; Google IT Support and CompTIA Tech+ certified.'
+    },
+    {
+      role: 'Security Site Supervisor — Allied Universal',
+      company: 'Buffalo, NY',
+      period: '2022 — 2023',
+      description: 'Led a team of 10 security professionals; managed schedules and daily operations, conducted risk assessments, and implemented preventative safety measures in a community-facing role.'
     }
   ]
 };
