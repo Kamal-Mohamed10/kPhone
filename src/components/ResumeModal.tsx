@@ -36,7 +36,7 @@ FLAGSHIP PROJECTS:
    - Pairs live NYC municipal registries with transparent 0-100 opportunity scoring and multi-page client-side PDF export.
 2. Customer Inbox Triage: AI Support Ticket Classifier & SLA Urgency Scorer (React, Groq Llama 3.3 70B, Tailwind, node:test)
    - Dual-stage classification isolating prompts against injection with deterministic SLA priority scoring (P0-P3).
-3. Sylvia's Restaurant & Reservations: Faithful Brand Clone with Postgres Booking Engine (Next.js 16, PostgreSQL, Zod, SQL)
+3. Sylvia's Restaurant & Reservations: Concept Redesign with Postgres Booking Engine (Next.js 16, PostgreSQL, Zod, SQL)
    - Full event booking calendar and reservation modal executing Zod-validated parameterized SQL inserts.
 
 EXPERIENCE:
@@ -193,14 +193,14 @@ EXPERIENCE:
               <div className="rounded-xl border border-slate-200 p-3.5 dark:border-white/10">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-bold text-slate-900 dark:text-white">
-                    Sylvia&apos;s Restaurant &amp; Reservations — Faithful Brand Clone &amp; SQL Engine
+                    Sylvia&apos;s Restaurant &amp; Reservations — Concept Redesign &amp; SQL Engine
                   </p>
                   <span className="text-[11px] font-mono text-rose-600 dark:text-rose-400">
                     Next.js 16 • PostgreSQL • Zod • SQL
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  Faithful Harlem restaurant clone featuring dynamic Pinboard, Agenda, and Calendar views hydrated from Postgres with party-size booking modal executing parameterized SQL inserts.
+                  Concept redesign inspired by the Harlem restaurant, featuring dynamic Pinboard, Agenda, and Calendar views hydrated from Postgres with party-size booking modal executing parameterized SQL inserts.
                 </p>
               </div>
             </div>
