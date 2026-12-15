@@ -143,19 +143,19 @@ export default function IOSProductSheet({
           {/* 2. Authentic iOS 5-Column Metadata Carousel with Hairline Dividers */}
           <div className="flex items-center justify-between border-y border-slate-200/60 py-3 text-center dark:border-white/10">
             <div className="flex-1 min-w-0 px-1">
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">120 RATINGS</p>
+              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">STATUS</p>
               <div className="mt-0.5 flex items-center justify-center gap-1 font-black text-sm">
-                <span>5.0</span>
+                <span>Live</span>
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
               </div>
-              <p className="text-[9px] text-slate-400">★★★★★</p>
+              <p className="text-[9px] text-slate-400">Portfolio build</p>
             </div>
 
             <div className="h-7 w-px bg-slate-200 dark:bg-white/10" />
 
             <div className="flex-1 min-w-0 px-1">
               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">CHART</p>
-              <p className="mt-0.5 font-black text-sm text-[#007AFF] dark:text-[#0A84FF]">#1</p>
+              <p className="mt-0.5 font-black text-sm text-[#007AFF] dark:text-[#0A84FF]">Build</p>
               <p className="text-[9px] text-slate-400 truncate">{project.category}</p>
             </div>
 
