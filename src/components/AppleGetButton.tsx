@@ -118,7 +118,7 @@ export default function AppleGetButton({
       </button>
       {!isInstalled && (
         <span className="mt-0.5 text-[8.5px] font-medium text-slate-400 tracking-tight leading-none">
-          In-App Purchases
+          Live Build
         </span>
       )}
     </div>
