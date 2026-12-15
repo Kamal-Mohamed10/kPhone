@@ -114,7 +114,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'clone-project-sylvia',
     title: "Sylvia's Restaurant & Reservations",
-    subtitle: 'Faithful Brand Clone with Postgres Event Booking Engine',
+    subtitle: 'Concept Redesign with Postgres Event Booking Engine',
     category: 'Web & Hospitality',
     shelf: 'weekend-builds',
     status: 'v1.1 Live',
@@ -133,7 +133,7 @@ export const PROJECTS: Project[] = [
     problem:
       'Hospitality event pages often rely on clunky third-party iframe widgets that break brand styling, load slowly, and fail to capture party-size preferences accurately.',
     solution: [
-      'Faithful reconstruction of Sylvia\'s historic Harlem restaurant events experience with native Next.js 16 App Router.',
+      'Concept redesign inspired by Sylvia\'s historic Harlem restaurant, rebuilding its events experience with native Next.js 16 App Router. Not affiliated with the restaurant.',
       'Dynamic Pinboard, Agenda, and Calendar grid views hydrated directly from Postgres rows.',
       'Native reservation modal hosting a party-size booking form that executes Zod-validated parameterized SQL inserts.',
       'Health check endpoint (GET /api/health) verifying database connectivity and event availability.'
@@ -142,7 +142,7 @@ export const PROJECTS: Project[] = [
       'Server components query PostgreSQL via node-postgres (pg) with connection pooling. The reservation API route validates payloads with Zod and issues parameterized SQL queries to prevent SQL injection.',
     changelog: [
       { version: 'v1.1', date: 'Oct 2026', notes: 'Added Calendar grid generator from DB rows and party size booking validation.' },
-      { version: 'v1.0', date: 'Sep 2026', notes: 'Initial clone launch with Postgres schema migration and seed scripts.' }
+      { version: 'v1.0', date: 'Sep 2026', notes: 'Initial concept launch with Postgres schema migration and seed scripts.' }
     ],
     retrospective: {
       win: 'Combining original vendor styling with Next.js 16 App Router achieved pixel-perfect visual fidelity while cutting page load time by 60%.',
