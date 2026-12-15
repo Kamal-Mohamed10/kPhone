@@ -61,7 +61,7 @@ export default function DeveloperProfileView({ onOpenResumeModal }: DeveloperPro
         </p>
 
         {/* Quick Action Buttons */}
-        <div className="mt-3.5 grid grid-cols-2 gap-2">
+        <div className="mt-3.5 grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={onOpenResumeModal}
@@ -78,9 +78,24 @@ export default function DeveloperProfileView({ onOpenResumeModal }: DeveloperPro
             className="flex items-center justify-center gap-1.5 rounded-full border border-slate-300/80 bg-white/80 py-2 text-xs font-bold text-slate-800 dark:border-white/10 dark:bg-white/10 dark:text-white hover:bg-white dark:hover:bg-white/15 active:scale-95 transition-all"
           >
             <GithubIcon className="h-3.5 w-3.5" />
-            <span>GitHub Profile</span>
+            <span>GitHub</span>
+          </a>
+          <a
+            href={DEVELOPER_PROFILE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-1.5 rounded-full border border-slate-300/80 bg-white/80 py-2 text-xs font-bold text-slate-800 dark:border-white/10 dark:bg-white/10 dark:text-white hover:bg-white dark:hover:bg-white/15 active:scale-95 transition-all"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>LinkedIn</span>
           </a>
         </div>
+
+        {/* Community */}
+        <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 border-t border-slate-200/50 dark:border-white/10 pt-2.5">
+          <span className="font-bold text-slate-900 dark:text-white">Community: </span>
+          Through KTech Studio I build free homepage mockups for neighborhood restaurants, salons, and cleaning companies across NYC, meeting owners where they are in English or Somali. Before tech, I led a team of 10 in community-facing security work.
+        </p>
       </div>
 
       {/* iOS Grouped Table: Core Proficiencies */}
