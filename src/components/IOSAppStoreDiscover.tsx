@@ -171,7 +171,7 @@ export default function IOSAppStoreDiscover({
                   </p>
                   <div className="mt-0.5 flex items-center gap-1.5 text-[9px] text-slate-400">
                     <span className="flex items-center gap-0.5 text-amber-500 font-semibold">
-                      <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" /> 5.0
+                      Live build
                     </span>
                     <span>•</span>
                     <span className="truncate">{app.category}</span>
